@@ -112,6 +112,17 @@ def test_kanban_worker_trace_names_its_board_task_and_run(traced, monkeypatch):
     assert propagated[0]["metadata"] == {"profile": "default", "kanban_task_id": "t_8f2c", "kanban_run_id": "42"}
 
 
+def test_root_names_the_soul_and_personality_the_turn_runs_with(traced, monkeypatch):
+    mod, roots, propagated, home = traced
+    monkeypatch.setattr("gateway.run._hermes_home", home)
+    (home / "SOUL.md").write_text("You are Elliot.")
+    (home / "config.yaml").write_text("display:\n  personality: mrrobot\npersonalities:\n  mrrobot: Be blunt.\n")
+    _open_turn(mod)
+    assert roots[0]["metadata"]["soul"] == "You are Elliot."
+    assert roots[0]["metadata"]["personality"] == "Be blunt."
+    assert propagated[0]["metadata"] == {"profile": "default"}
+
+
 # Platform / trigger / cron-job tags (hermes-agent#102755, #74930, #88502).
 
 def test_interactive_turn_is_tagged_with_platform_and_trigger(traced):
